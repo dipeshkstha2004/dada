@@ -519,7 +519,9 @@ const toolName=id=>T(`tool.${id}.name`), toolDesc=id=>T(`tool.${id}.desc`);
 
 const slugify=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,'-').replace(/^-+|-+$/g,'');
 function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
-const publishedPosts=()=>S.posts.filter(p=>p.published).sort((a,b)=>b.date.localeCompare(a.date));
+let REPO_POSTS=[];
+const allPosts=()=>{const ids=new Set(S.posts.map(x=>x.id));return [...S.posts,...REPO_POSTS.filter(r=>!ids.has(r.id)&&!S.posts.some(x=>x.slug&&x.slug===r.slug))]};
+const publishedPosts=()=>allPosts().filter(p=>p.published).sort((a,b)=>b.date.localeCompare(a.date));
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const coverStyle=p=>p.cover?`background-image:url('${esc(p.cover)}')`:`background-color:hsl(${hueOf(p.category)} 70% 88%)`;
 const card=p=>`<a class="card" href="#post-${esc(p.slug||p.id)}"><div class="cover" style="${coverStyle(p)}"><span>${esc(p.category)}</span></div><div class="card-body"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><small>${esc(p.date)}</small></div></a>`;
@@ -611,7 +613,7 @@ function renderBlog(){
 }
 
 function renderPost(id){
- const p=S.posts.find(x=>(x.slug===id||x.id===id)&&x.published);
+ const p=allPosts().find(x=>(x.slug===id||x.id===id)&&x.published);
  if(p)document.title=`${p.title} · ${T('authorName')}`;
  if(!p){$('app').innerHTML=`<section class="page-head"><h1>Article not found</h1><p><a class="back" href="#blog">← ${esc(T('blogTitle'))}</a></p></section>`;return}
  $('app').innerHTML=`<article class="article">
@@ -989,8 +991,7 @@ if(CLOUD){
  document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('private').then(route).catch(()=>{})});
 }
 setIcon();
-restorePath();
-route();
+fetch('/posts.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(l=>{REPO_POSTS=Array.isArray(l)?l:[]}).catch(()=>{}).then(()=>{restorePath();route()});
 </script>
 
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
