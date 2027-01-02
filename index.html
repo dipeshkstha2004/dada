@@ -851,8 +851,35 @@ function adminBackup(){
 
 /* ---------- Shell ---------- */
 const PAGES={home:renderHome,blog:renderBlog,tools:renderTools,about:renderAbout,contact:renderContact,admin:renderAdmin};
+function hashToPath(h){
+ h=String(h||'').replace(/^#/,'');
+ if(!h||h==='home')return '/';
+ if(h.startsWith('tool-'))return '/tools/'+h.slice(5);
+ if(h.startsWith('post-'))return '/blog/'+h.slice(5);
+ return '/'+h;
+}
+function routeKey(){
+ const [a,b]=decodeURIComponent(location.pathname).split('/').filter(Boolean);
+ if(!a)return 'home';
+ if(a==='blog'&&b)return 'post-'+b;
+ if(a==='tools'&&b)return 'tool-'+b;
+ if(['blog','tools','about','contact','admin'].includes(a))return a;
+ return 'home';
+}
+function restorePath(){
+ const q=new URLSearchParams(location.search).get('p');
+ if(q){history.replaceState({},'','/'+q);return}
+ if(location.hash.length>1)history.replaceState({},'',hashToPath(location.hash));
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest&&e.target.closest('a[href^="#"]');
+ if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ e.preventDefault();
+ history.pushState({},'',hashToPath(a.getAttribute('href')));
+ route();
+});
 function currentKey(){
- const h=decodeURIComponent(location.hash.slice(1))||'home';
+ const h=routeKey();
  if(h.startsWith('post-'))return 'blog';
  if(h.startsWith('tool-'))return 'tools';
  return PAGES[h]?h:'home';
@@ -919,7 +946,7 @@ $('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>400),{passive:true});
 
 function route(){
- const h=decodeURIComponent(location.hash.slice(1))||'home';
+ const h=routeKey();
  let page=PAGES[h]?h:'home',arg=null;
  if(h.startsWith('post-')){page='post';arg=h.slice(5)}
  else if(h.startsWith('tool-')){page='tool';arg=h.slice(5)}
@@ -929,12 +956,13 @@ function route(){
  else if(page==='tool')renderTool(arg);
  else PAGES[page]();
 }
-addEventListener('hashchange',route);
+addEventListener('popstate',route);
 if(CLOUD){
  pull('public').then(ok=>{if(ok&&!authed)route()}).catch(()=>{});
  document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('private').then(route).catch(()=>{})});
 }
 setIcon();
+restorePath();
 route();
 </script>
 
