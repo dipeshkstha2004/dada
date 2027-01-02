@@ -615,6 +615,7 @@ function renderBlog(){
 function renderPost(id){
  const p=allPosts().find(x=>(x.slug===id||x.id===id)&&x.published);
  if(p)document.title=`${p.title} · ${T('authorName')}`;
+ if(p)setMeta('description',p.excerpt||'');
  if(!p){$('app').innerHTML=`<section class="page-head"><h1>Article not found</h1><p><a class="back" href="#blog">← ${esc(T('blogTitle'))}</a></p></section>`;return}
  $('app').innerHTML=`<article class="article">
   <a class="back" href="#blog">← ${esc(T('blogTitle'))}</a>
