@@ -953,7 +953,7 @@ function applySeo(){
  setMeta('og:title',document.title,'property');
  setMeta('og:description',about,'property');
  const canon=$('canon');
- if(canon){if(s.siteUrl)canon.setAttribute('href',s.siteUrl);else canon.removeAttribute('href')}
+ if(canon){if(s.siteUrl)canon.setAttribute('href',s.siteUrl.replace(/\/$/,'')+location.pathname);else canon.removeAttribute('href')}
  const links=socialLinks().map(x=>x.url);
  const person={'@context':'https://schema.org','@type':'Person','name':name,'jobTitle':T('jobTitle'),'description':about,
   '@id':s.siteUrl?s.siteUrl+'#person':undefined,'url':s.siteUrl||undefined,'image':s.photo||undefined,
