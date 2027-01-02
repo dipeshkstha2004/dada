@@ -125,6 +125,8 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92re
 .item strong{display:block}
 .item small{color:var(--muted)}
 .item-actions{display:flex;gap:8px;flex-wrap:wrap}
+.sel{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.sel input{width:18px;height:18px;margin:0;cursor:pointer}
 .badge{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--chip)}
 .badge.ok{color:var(--ok)}
 .msg{white-space:pre-wrap;margin:8px 0;overflow-wrap:anywhere}
@@ -707,7 +709,7 @@ function renderTool(id){
 }
 
 /* ---------- Admin ---------- */
-let authed=false,adminTab='posts',editId=null,delArm=null;
+let authed=false,adminTab='posts',editId=null,delArm=null,selIds=new Set();
 const TABS={posts:'Posts',messages:'Messages',content:'Site content',settings:'Settings',backup:'Backup'};
 function renderAdmin(){
  if(!authed){
@@ -725,7 +727,7 @@ function renderAdmin(){
   <nav class="tabs" aria-label="Admin sections">${Object.entries(TABS).map(([k,v])=>`<button class="tab${adminTab===k?' on':''}" type="button" data-tab="${k}">${v}${k==='messages'?` (${S.messages.length})`:''}</button>`).join('')}</nav>
   <div id="abody"></div></section>`;
  $('logout').onclick=()=>{authed=false;session=null;editId=null;renderAdmin()};
- document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;editId=null;delArm=null;renderAdmin()});
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;editId=null;delArm=null;selIds=new Set();renderAdmin()});
  ({posts:adminPosts,messages:adminMessages,content:adminContent,settings:adminSettings,backup:adminBackup})[adminTab]();
 }
 
@@ -811,9 +813,19 @@ function adminPosts(){
  }
  const repoOnly=REPO_POSTS.filter(r=>!S.posts.some(x=>x.id===r.id||(x.slug&&x.slug===r.slug))&&!(S.hidden||[]).includes(r.id));
  const list=[...S.posts,...repoOnly].sort((a,b)=>b.date.localeCompare(a.date));
- body.innerHTML=`<div class="admin-row"><h2 style="margin:0">${list.length} post${list.length===1?'':'s'}</h2><button class="btn btn-dark sm" id="p-new" type="button">New post</button></div>
- <div class="list">${list.map(p=>`<div class="item"><div><strong>${esc(p.title)}</strong><small>${esc(p.category)} · ${esc(p.date)} · <span class="badge${p.published?' ok':''}">${p.published?'Published':'Draft'}</span>${p.featured?' · <span class="badge ok">Featured</span>':''}</small></div><div class="item-actions"><button class="btn btn-ghost sm" type="button" data-edit="${esc(p.id)}">Edit</button>${S.posts.includes(p)?'':'<span class="badge">From GitHub</span>'}<button class="btn btn-danger sm" type="button" data-del="${esc(p.id)}">${delArm===p.id?'Click again to delete':'Delete'}</button></div></div>`).join('')||'<p class="note">No posts yet. Click New post to write your first article.</p>'}</div>`;
+ body.innerHTML=`<div class="admin-row"><h2 style="margin:0">${list.length} post${list.length===1?'':'s'}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="sel"><input type="checkbox" id="p-selall" ${list.length&&list.every(p=>selIds.has(p.id))?'checked':''}> Select all</label><button class="btn btn-danger sm" id="p-bulkdel" type="button" ${selIds.size?'':'disabled'}>Delete selected${selIds.size?' ('+selIds.size+')':''}</button><button class="btn btn-dark sm" id="p-new" type="button">New post</button></div></div>
+ <div class="list">${list.map(p=>`<div class="item"><label class="sel"><input type="checkbox" data-sel="${esc(p.id)}" ${selIds.has(p.id)?'checked':''}></label><div><strong>${esc(p.title)}</strong><small>${esc(p.category)} · ${esc(p.date)} · <span class="badge${p.published?' ok':''}">${p.published?'Published':'Draft'}</span>${p.featured?' · <span class="badge ok">Featured</span>':''}</small></div><div class="item-actions"><button class="btn btn-ghost sm" type="button" data-edit="${esc(p.id)}">Edit</button>${S.posts.includes(p)?'':'<span class="badge">From GitHub</span>'}<button class="btn btn-danger sm" type="button" data-del="${esc(p.id)}">${delArm===p.id?'Click again to delete':'Delete'}</button></div></div>`).join('')||'<p class="note">No posts yet. Click New post to write your first article.</p>'}</div>`;
  $('p-new').onclick=()=>{editId=uid();adminPosts()};
+ $('p-selall').onchange=e=>{selIds=e.target.checked?new Set(list.map(p=>p.id)):new Set();adminPosts()};
+ body.querySelectorAll('[data-sel]').forEach(c=>c.onchange=()=>{const id=c.dataset.sel;if(c.checked)selIds.add(id);else selIds.delete(id);adminPosts()});
+ $('p-bulkdel').onclick=()=>{
+  const n=selIds.size;if(!n)return;
+  if(!confirm('Delete '+n+' selected post'+(n===1?'':'s')+'?'))return;
+  const hid=S.hidden||[];
+  S.hidden=[...hid,...[...selIds].filter(id=>REPO_POSTS.some(r=>r.id===id)&&!hid.includes(id))];
+  S.posts=S.posts.filter(p=>!selIds.has(p.id));
+  selIds=new Set();delArm=null;save();toast('Selected posts deleted');adminPosts();
+ };
  body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const rp=REPO_POSTS.find(x=>x.id===b.dataset.edit);if(rp&&!S.posts.some(x=>x.id===rp.id))S.posts.unshift({...rp});editId=b.dataset.edit;delArm=null;adminPosts()});
  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.del;
