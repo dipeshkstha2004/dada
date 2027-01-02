@@ -338,6 +338,7 @@ async function signIn(email,password){
 }
 async function put(data){
  if(!CLOUD||!session)return data;
+ if(Date.now()>session.exp)await grant('refresh_token',{refresh_token:session.refresh_token});
  const name=uid()+'.jpg';
  const blob=await(await fetch(data)).blob();
  const r=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/photos/'+name,{
