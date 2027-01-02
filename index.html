@@ -251,6 +251,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
  .fab-top{right:14px}
 }
 @media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+/* extra space for each additional blank line */
+.prose .sp{height:1.2em}
 /* show whole photos inside the same 16:9 box (no cropping) */
 .cover{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
 .prose figure img,.hero-img{object-fit:contain;background:var(--surface)}
@@ -530,9 +532,12 @@ async function shrink(file){
 function md(src,imgs){
  const out=[],lines=esc(src).split('\n').map(l=>l.trim());
  const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
- let list=null,lt=null,i=0;
+ let list=null,lt=null,i=0,blanks=0;
  while(i<lines.length){
   const line=lines[i];
+  if(!line){list=null;lt=null;blanks++;i++;continue}
+  if(blanks>1)for(let k=1;k<blanks;k++)out.push('<div class="sp"></div>');
+  blanks=0;
   if(line.startsWith('|')&&lines[i+1]&&/^\|?\s*:?-{3,}/.test(lines[i+1])){
    list=null;const rows=[];
    while(i<lines.length&&lines[i].startsWith('|'))rows.push(lines[i++]);
