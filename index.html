@@ -309,8 +309,8 @@ async function grant(type,body){
 }
 async function pull(id){
  const r=await api('/rest/v1/site?select=data&id=eq.'+id);
- if(!r.length)return false;
- S={...r[0].data,messages:S.messages};
+ if(!r.length||!r[0].data||!Array.isArray(r[0].data.posts))return false;
+ S={...seed(),...r[0].data,messages:S.messages};
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  return true;
 }
