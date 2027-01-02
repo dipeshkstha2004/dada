@@ -251,6 +251,9 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
  .fab-top{right:14px}
 }
 @media (max-width:420px){.fgrid{grid-template-columns:1fr}}
+/* show whole photos inside the same 16:9 box (no cropping) */
+.cover{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
+.prose figure img,.hero-img{object-fit:contain;background:var(--surface)}
 /* uniform image sizes for all cover and article photos */
 .cover,.feature .cover{height:auto!important;min-height:0!important;aspect-ratio:16/9}
 .feature{align-items:start}
