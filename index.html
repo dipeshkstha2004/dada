@@ -580,7 +580,6 @@ function renderHome(){
  const feat=posts.find(p=>p.featured)||posts[0];
  const rest=posts.filter(p=>p!==feat).slice(0,6);
  $('app').innerHTML=`
- <section class="page-head" style="padding-bottom:0;padding-top:28px"><h1 style="font-size:1.4rem;line-height:1.3;letter-spacing:-.01em;margin:0">Articles on phones, Google Maps and online growth in Nepal</h1></section>
  <section class="section" style="padding-top:28px">${feat?featuredCard(feat):'<p class="note">No articles yet.</p>'}</section>
  <section class="section">
    <div class="sec-head"><h2>${esc(T('homeLatestTitle'))}</h2><a href="#blog">${esc(T('homeLatestLink'))}</a></div>
