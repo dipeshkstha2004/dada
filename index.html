@@ -447,17 +447,17 @@ const TOOLS={
   }},
  tax:{name:'Income tax estimator',desc:'Estimate yearly income tax using editable slab bands for individuals.',
   form:()=>`<div class="fields"><label>Annual taxable income (Rs.)<input id="t-inc" type="number" min="0" step="any" value="1200000"></label></div>
-   <div class="bands">${[[500000,1],[300000,10],[1000000,20]].map(([s,r],i)=>`<label>Band ${i+1} size (Rs.)<input id="t-s${i}" type="number" min="0" value="${s}"></label><label>Band ${i+1} rate (%)<input id="t-r${i}" type="number" min="0" step="0.1" value="${r}"></label>`).join('')}
-   <label>Remaining income rate (%)<input id="t-r3" type="number" min="0" step="0.1" value="30"></label></div>
-   <p class="note">Band values are examples for individual taxpayers. Check the Inland Revenue Department (IRD) for the rates in force. This estimate leaves out deductions, insurance and social security contributions.</p>`,
+   <div class="bands">${[[1000000,1],[500000,10],[1000000,20],[1500000,27]].map(([s,r],i)=>`<label>Band ${i+1} size (Rs.)<input id="t-s${i}" type="number" min="0" value="${s}"></label><label>Band ${i+1} rate (%)<input id="t-r${i}" type="number" min="0" step="0.1" value="${r}"></label>`).join('')}
+   <label>Remaining income rate (%)<input id="t-r4" type="number" min="0" step="0.1" value="29"></label></div>
+   <p class="note">Default bands follow the FY 2083/84 slabs for resident individuals (1% to Rs. 10 lakh, 10% to Rs. 15 lakh, 20% to Rs. 25 lakh, 27% to Rs. 40 lakh, 29% above). Check the Inland Revenue Department (IRD) for the rates in force. This estimate leaves out deductions, insurance and social security contributions.</p>`,
   calc:()=>{
    const inc=+$('t-inc').value||0;
    let left=inc,tax=0;const rows=[];
-   for(let i=0;i<3;i++){
+   for(let i=0;i<4;i++){
     const size=+$(`t-s${i}`).value||0,rate=+$(`t-r${i}`).value||0,take=Math.min(left,size),part=take*rate/100;
     tax+=part;left-=take;rows.push([`Band ${i+1}: Rs. ${fmt(take)} at ${rate}%`,`Rs. ${fmt(part)}`]);
    }
-   const top=+$('t-r3').value||0,lastPart=Math.max(left,0)*top/100;
+   const top=+$('t-r4').value||0,lastPart=Math.max(left,0)*top/100;
    tax+=lastPart;rows.push([`Remaining: Rs. ${fmt(Math.max(left,0))} at ${top}%`,`Rs. ${fmt(lastPart)}`]);
    rows.push(['Effective rate',inc?(tax/inc*100).toFixed(2)+'%':'—']);
    return res(`Rs. ${fmt(tax)} <small>estimated yearly tax</small>`,rows);
