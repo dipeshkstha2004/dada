@@ -270,7 +270,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 .cover{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
 .prose figure img,.hero-img{object-fit:contain;background:var(--surface);height:420px!important;aspect-ratio:auto!important;width:100%;max-width:100%}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.prose figure img.fill{object-fit:cover!important}
+.prose figure img.fill,.hero-img.fill{object-fit:cover!important}
+.cover.fill{background-size:cover!important}
 .prose figure img.sz-s{height:240px!important}
 .prose figure img.sz-l{height:560px!important}
 @media (max-width:640px){.prose figure img.sz-s{height:180px!important}.prose figure img.sz-l{height:340px!important}}
@@ -534,8 +535,8 @@ const allPosts=()=>{const ids=new Set(S.posts.map(x=>x.id)),hid=S.hidden||[];ret
 const publishedPosts=()=>allPosts().filter(p=>p.published).sort((a,b)=>b.date.localeCompare(a.date));
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const coverStyle=p=>p.cover?`background-image:url('${esc(p.cover)}')`:`background-color:hsl(${hueOf(p.category)} 70% 88%)`;
-const card=p=>`<a class="card" href="#post-${esc(p.slug||p.id)}"><div class="cover" style="${coverStyle(p)}"><span>${esc(p.category)}</span></div><div class="card-body"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><small>${esc(p.date)}</small></div></a>`;
-const featuredCard=p=>`<a class="feature" href="#post-${esc(p.slug||p.id)}"><div class="cover" style="${coverStyle(p)}"></div><div class="feature-body"><span class="tag">${esc(T('featuredLabel'))}</span><h2>${esc(p.title)}</h2><p>${esc(p.excerpt)}</p><small>${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</small></div></a>`;
+const card=p=>`<a class="card" href="#post-${esc(p.slug||p.id)}"><div class="cover${p.coverFit==='fill'?' fill':''}" style="${coverStyle(p)}"><span>${esc(p.category)}</span></div><div class="card-body"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><small>${esc(p.date)}</small></div></a>`;
+const featuredCard=p=>`<a class="feature" href="#post-${esc(p.slug||p.id)}"><div class="cover${p.coverFit==='fill'?' fill':''}" style="${coverStyle(p)}"></div><div class="feature-body"><span class="tag">${esc(T('featuredLabel'))}</span><h2>${esc(p.title)}</h2><p>${esc(p.excerpt)}</p><small>${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</small></div></a>`;
 const toolCards=n=>Object.keys(TOOLS).slice(0,n).map(id=>`<a class="card tool-card" href="#tool-${id}"><h3>${esc(toolName(id))}</h3><p>${esc(toolDesc(id))}</p><span class="link">Open tool →</span></a>`).join('');
 const parseNav=s=>String(s).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(([a,b])=>a&&b).map(([label,href])=>({label,href}));
 
@@ -635,7 +636,7 @@ function renderPost(id){
   <span class="tag">${esc(p.category)}</span>
   <h1>${esc(p.title)}</h1>
   <p class="meta">${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</p>
-  ${p.cover?`<img class="hero-img" src="${esc(p.cover)}" alt="${esc(p.title)}">`:''}
+  ${p.cover?`<img class="hero-img${p.coverFit==='fill'?' fill':''}" src="${esc(p.cover)}" alt="${esc(p.title)}">`:''}
   <div class="prose">${md(p.body,p.images)}</div>
  </article>
  <section class="section more-posts"><div class="sec-head"><h2>Read more</h2><a href="#blog">All posts →</a></div><div class="grid">${publishedPosts().filter(x=>x!==p).slice(0,3).map(card).join('')}</div></section>`;
@@ -745,6 +746,7 @@ function adminPosts(){
    <datalist id="cats">${cats.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist>
    <label>Cover photo<input id="p-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
    <label>Or paste an image URL<input id="p-cover" type="url" value="${esc((p.cover||'').startsWith('data:')?'':p.cover)}"></label>
+   <label>Cover display<select id="p-cfit"><option value="fit" ${p.coverFit==='fill'?'':'selected'}>Fit: show the whole photo</option><option value="fill" ${p.coverFit==='fill'?'selected':''}>Fill: crop to the frame</option></select></label>
    <div id="p-prev" hidden><img alt="Cover preview"><button class="btn btn-danger sm" type="button" id="p-rm">Remove cover</button></div>
    <label>Short excerpt<textarea id="p-excerpt" rows="2" maxlength="220">${esc(p.excerpt)}</textarea></label>
    <div class="tb" id="tb" role="toolbar" aria-label="Formatting">
@@ -801,7 +803,7 @@ function adminPosts(){
    const featured=$('p-feat').checked;
    const slug=slugify($('p-slug').value)||slugify($('p-title').value)||p.id;
    if(S.posts.some(x=>x.id!==p.id&&(x.slug||x.id)===slug)){toast('Another post already uses that page address. Change it and save again.');return}
-   const data={...p,slug,title:$('p-title').value.trim(),category:$('p-cat').value.trim()||'General',date:$('p-date').value||today(),cover:up||link.value.trim(),images:Object.fromEntries(Object.entries(images).filter(([k])=>ta.value.includes('img:'+k+')'))),excerpt:$('p-excerpt').value.trim(),body:$('p-body').value,published:$('p-pub').checked,featured};
+   const data={...p,slug,title:$('p-title').value.trim(),category:$('p-cat').value.trim()||'General',date:$('p-date').value||today(),cover:up||link.value.trim(),coverFit:$('p-cfit').value,images:Object.fromEntries(Object.entries(images).filter(([k])=>ta.value.includes('img:'+k+')'))),excerpt:$('p-excerpt').value.trim(),body:$('p-body').value,published:$('p-pub').checked,featured};
    const old=S.posts.map(x=>({...x}));
    if(featured)S.posts.forEach(x=>{if(x.id!==p.id)x.featured=false});
    const i=S.posts.findIndex(x=>x.id===p.id);
