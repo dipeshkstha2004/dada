@@ -345,7 +345,7 @@ async function put(data){
   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
   body:blob
  });
- if(!r.ok)throw new Error('Upload '+r.status);
+ if(!r.ok){let t='';try{t=await r.text()}catch(x){}throw new Error('Upload '+r.status+' '+t)}
  return SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/public/photos/'+name;
 }
 const PHOTO_PATH='photo.svg'; // replace with your photo file, for example 'photo.jpg', saved next to index.html
@@ -731,7 +731,7 @@ function adminPosts(){
   let up=(p.cover||'').startsWith('data:')?p.cover:'',touched=false;
   const images={...p.images},ta=$('p-body'),link=$('p-cover');
   const prev=()=>{const s=up||link.value.trim();$('p-prev').hidden=!s;if(s)$('p-prev').querySelector('img').src=s};
-  const pick=async(input,use)=>{const btn=$('pf').querySelector('[type=submit]');btn.disabled=true;for(const file of input.files){try{toast('Adding photo…');use(await put(await shrink(file)))}catch(e){toast('Could not add that photo. Use JPG, PNG or WebP and check your connection.')}}input.value='';btn.disabled=false};
+  const pick=async(input,use)=>{const btn=$('pf').querySelector('[type=submit]');btn.disabled=true;for(const file of input.files){try{toast('Adding photo…');use(await put(await shrink(file)))}catch(e){console.error('Photo upload error:',e);toast('Photo failed: '+(e.message||e))}}input.value='';btn.disabled=false};
   $('p-file').onchange=e=>pick(e.target,d=>{up=d;link.value='';prev()});
   link.oninput=()=>{up='';prev()};
   $('p-rm').onclick=()=>{up='';link.value='';prev()};
