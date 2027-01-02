@@ -152,6 +152,8 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92re
 .prose figure{margin:24px 0}
 .prose figure img{display:block;margin:auto;border-radius:var(--r);width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .prose figcaption{margin-top:8px;text-align:center;color:var(--muted);font-size:.88rem}
+.bprev-h{font-size:13px;font-weight:600;margin:14px 0 6px;opacity:.7}
+.bprev{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:16px;max-height:640px;overflow:auto;background:var(--surface)}
 #p-prev img{display:block;max-width:240px;max-height:160px;border-radius:12px;margin-bottom:8px}
 .tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .tb button{border:1px solid var(--border);background:var(--bg);color:var(--text);padding:6px 11px;border-radius:8px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
@@ -758,6 +760,7 @@ function adminPosts(){
    <label>Body<textarea id="p-body" rows="16">${esc(p.body)}</textarea></label>
    <label>Add photos inside the article<input id="p-pics" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
    <p class="note">Select text and press a button to format it. Bold, italic and underline work on selected text. Image link and Table insert at your cursor. Upload photo adds a picture where your cursor is.</p>
+   <div class="bprev-h">Preview</div><div class="prose bprev" id="p-bprev"></div>
    <label class="check"><input type="checkbox" id="p-pub"${p.published?' checked':''}> Published</label>
    <label class="check"><input type="checkbox" id="p-feat"${p.featured?' checked':''}> Feature on the home page (only one article at a time)</label>
    <div class="cta"><button class="btn btn-dark" type="submit">Save post</button><button class="btn btn-ghost" type="button" id="p-cancel">Cancel</button></div>
@@ -765,13 +768,14 @@ function adminPosts(){
   $('p-cancel').onclick=()=>{editId=null;adminPosts()};
   let up=(p.cover||'').startsWith('data:')?p.cover:'',touched=false;
   const images={...p.images},ta=$('p-body'),link=$('p-cover');
+  const bprev=()=>{$('p-bprev').innerHTML=md(ta.value,images)};ta.addEventListener('input',bprev);$('tb').addEventListener('click',()=>setTimeout(bprev,0));bprev();
   const prev=()=>{const s=up||link.value.trim();$('p-prev').hidden=!s;if(s)$('p-prev').querySelector('img').src=s};
   const pick=async(input,use)=>{const btn=$('pf').querySelector('[type=submit]');btn.disabled=true;for(const file of input.files){try{toast('Adding photo…');use(await put(await shrink(file)))}catch(e){console.error('Photo upload error:',e);toast('Photo failed: '+(e.message||e))}}input.value='';btn.disabled=false};
   $('p-file').onchange=e=>pick(e.target,d=>{up=d;link.value='';prev()});
   link.oninput=()=>{up='';prev()};
   $('p-rm').onclick=()=>{up='';link.value='';prev()};
   ta.onfocus=()=>touched=true;
-  $('p-pics').onchange=e=>pick(e.target,d=>{const k=uid();images[k]=d;const at=touched?ta.selectionStart:ta.value.length;ta.setRangeText(`\n![](img:${k})\n`,at,at,'end');touched=true});
+  $('p-pics').onchange=e=>pick(e.target,d=>{const k=uid();images[k]=d;const at=touched?ta.selectionStart:ta.value.length;ta.setRangeText(`\n![](img:${k})\n`,at,at,'end');touched=true;bprev()});
   prev();
   const insertBlock=t=>{const s=ta.selectionStart;const pre=s>0&&ta.value[s-1]!=='\n'?'\n':'';ta.setRangeText(pre+t+'\n',s,ta.selectionEnd,'end');ta.focus()};
   const wrapSel=(b,a,ph)=>{const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e)||ph;ta.setRangeText(b+sel+a,s,e,'select');ta.focus()};
