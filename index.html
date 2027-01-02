@@ -252,8 +252,11 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 }
 @media (max-width:420px){.fgrid{grid-template-columns:1fr}}
 /* social icons */
-.soc{display:inline-flex;align-items:center;gap:8px}
-.soc svg,.btn svg{width:18px;height:18px;flex:none}
+.soc{display:inline-flex;align-items:center;gap:10px;line-height:1.2}
+.soc span{line-height:1.2}
+.soc svg,.btn svg{width:20px;height:20px;flex:0 0 20px;display:block}
+.fgrid li{display:block}
+.btn svg{margin:0}
 /* extra space for each additional blank line */
 .prose .sp{height:1.2em}
 /* show whole photos inside the same 16:9 box (no cropping) */
