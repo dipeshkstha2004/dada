@@ -500,12 +500,13 @@ const DEF=Object.fromEntries(CONTENT_FIELDS.map(f=>[f[0],f[3]]));
 const T=k=>(S.content&&S.content[k]!=null)?S.content[k]:DEF[k];
 const toolName=id=>T(`tool.${id}.name`), toolDesc=id=>T(`tool.${id}.desc`);
 
+const slugify=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g,'-').replace(/^-+|-+$/g,'');
 function toast(m){const el=$('toast');el.textContent=m;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2600)}
 const publishedPosts=()=>S.posts.filter(p=>p.published).sort((a,b)=>b.date.localeCompare(a.date));
 const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
 const coverStyle=p=>p.cover?`background-image:url('${esc(p.cover)}')`:`background-color:hsl(${hueOf(p.category)} 70% 88%)`;
-const card=p=>`<a class="card" href="#post-${esc(p.id)}"><div class="cover" style="${coverStyle(p)}"><span>${esc(p.category)}</span></div><div class="card-body"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><small>${esc(p.date)}</small></div></a>`;
-const featuredCard=p=>`<a class="feature" href="#post-${esc(p.id)}"><div class="cover" style="${coverStyle(p)}"></div><div class="feature-body"><span class="tag">${esc(T('featuredLabel'))}</span><h2>${esc(p.title)}</h2><p>${esc(p.excerpt)}</p><small>${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</small></div></a>`;
+const card=p=>`<a class="card" href="#post-${esc(p.slug||p.id)}"><div class="cover" style="${coverStyle(p)}"><span>${esc(p.category)}</span></div><div class="card-body"><h3>${esc(p.title)}</h3><p>${esc(p.excerpt)}</p><small>${esc(p.date)}</small></div></a>`;
+const featuredCard=p=>`<a class="feature" href="#post-${esc(p.slug||p.id)}"><div class="cover" style="${coverStyle(p)}"></div><div class="feature-body"><span class="tag">${esc(T('featuredLabel'))}</span><h2>${esc(p.title)}</h2><p>${esc(p.excerpt)}</p><small>${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</small></div></a>`;
 const toolCards=n=>Object.keys(TOOLS).slice(0,n).map(id=>`<a class="card tool-card" href="#tool-${id}"><h3>${esc(toolName(id))}</h3><p>${esc(toolDesc(id))}</p><span class="link">Open tool →</span></a>`).join('');
 const parseNav=s=>String(s).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(([a,b])=>a&&b).map(([label,href])=>({label,href}));
 
@@ -590,7 +591,7 @@ function renderBlog(){
 }
 
 function renderPost(id){
- const p=S.posts.find(x=>x.id===id&&x.published);
+ const p=S.posts.find(x=>(x.slug===id||x.id===id)&&x.published);
  if(p)document.title=`${p.title} · ${T('authorName')}`;
  if(!p){$('app').innerHTML=`<section class="page-head"><h1>Article not found</h1><p><a class="back" href="#blog">← ${esc(T('blogTitle'))}</a></p></section>`;return}
  $('app').innerHTML=`<article class="article">
@@ -703,6 +704,7 @@ function adminPosts(){
   body.innerHTML=`<h2>${existing?'Edit post':'New post'}</h2>
   <form class="form" id="pf">
    <label>Title<input id="p-title" required maxlength="140" value="${esc(p.title)}"></label>
+   <label>Page address (optional: letters, numbers and dashes, e.g. best-phones-2027. Blank uses the title)<input id="p-slug" maxlength="80" value="${esc(p.slug||'')}"></label>
    <div class="two"><label>Category<input id="p-cat" list="cats" maxlength="40" value="${esc(p.category)}"></label><label>Date<input id="p-date" type="date" value="${esc(p.date)}"></label></div>
    <datalist id="cats">${cats.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist>
    <label>Cover photo<input id="p-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
@@ -759,7 +761,9 @@ function adminPosts(){
   $('pf').onsubmit=e=>{
    e.preventDefault();
    const featured=$('p-feat').checked;
-   const data={...p,title:$('p-title').value.trim(),category:$('p-cat').value.trim()||'General',date:$('p-date').value||today(),cover:up||link.value.trim(),images:Object.fromEntries(Object.entries(images).filter(([k])=>ta.value.includes('img:'+k+')'))),excerpt:$('p-excerpt').value.trim(),body:$('p-body').value,published:$('p-pub').checked,featured};
+   const slug=slugify($('p-slug').value)||slugify($('p-title').value)||p.id;
+   if(S.posts.some(x=>x.id!==p.id&&(x.slug||x.id)===slug)){toast('Another post already uses that page address. Change it and save again.');return}
+   const data={...p,slug,title:$('p-title').value.trim(),category:$('p-cat').value.trim()||'General',date:$('p-date').value||today(),cover:up||link.value.trim(),images:Object.fromEntries(Object.entries(images).filter(([k])=>ta.value.includes('img:'+k+')'))),excerpt:$('p-excerpt').value.trim(),body:$('p-body').value,published:$('p-pub').checked,featured};
    const old=S.posts.map(x=>({...x}));
    if(featured)S.posts.forEach(x=>{if(x.id!==p.id)x.featured=false});
    const i=S.posts.findIndex(x=>x.id===p.id);
