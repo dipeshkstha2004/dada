@@ -152,6 +152,15 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:.92re
 .prose figure img{display:block;margin:auto;border-radius:var(--r)}
 .prose figcaption{margin-top:8px;text-align:center;color:var(--muted);font-size:.88rem}
 #p-prev img{display:block;max-width:240px;max-height:160px;border-radius:12px;margin-bottom:8px}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tb button{border:1px solid var(--border);background:var(--bg);color:var(--text);padding:6px 11px;border-radius:8px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.tb button:hover{border-color:var(--accent)}
+.prose ol{padding-left:22px;margin:0 0 18px}
+.prose u{text-decoration:underline}
+.prose .tbl{overflow-x:auto;margin:0 0 18px}
+.prose table{border-collapse:collapse;width:100%}
+.prose th,.prose td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+.prose th{background:var(--surface)}
 /* ===== motion ===== */
 body::before,body::after{content:"";position:fixed;width:60vmax;height:60vmax;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 16%,transparent),transparent);animation:glow 14s ease-in-out infinite alternate}
 body::before{top:-30vmax;left:-30vmax}
@@ -499,7 +508,7 @@ const featuredCard=p=>`<a class="feature" href="#post-${esc(p.id)}"><div class="
 const toolCards=n=>Object.keys(TOOLS).slice(0,n).map(id=>`<a class="card tool-card" href="#tool-${id}"><h3>${esc(toolName(id))}</h3><p>${esc(toolDesc(id))}</p><span class="link">Open tool →</span></a>`).join('');
 const parseNav=s=>String(s).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(([a,b])=>a&&b).map(([label,href])=>({label,href}));
 
-function inl(s){return s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\[(.+?)\]\((https?:\/\/[^\s)]+|#[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${t}</a>`)}
+function inl(s){return s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,'$1<em>$2</em>').replace(/\[(.+?)\]\((https?:\/\/[^\s)]+|#[^\s)]+)\)/g,(m,t,u)=>`<a href="${u}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${t}</a>`)}
 async function shrink(file){
  const url=URL.createObjectURL(file);
  try{
@@ -511,21 +520,36 @@ async function shrink(file){
  }finally{URL.revokeObjectURL(url)}
 }
 function md(src,imgs){
- const out=[];let ul=null;
- for(const line of esc(src).split('\n').map(l=>l.trim())){
-  if(line.startsWith('- ')){if(!ul){ul=[];out.push(ul)}ul.push(inl(line.slice(2)));continue}
-  ul=null;
+ const out=[],lines=esc(src).split('\n').map(l=>l.trim());
+ const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+ let list=null,lt=null,i=0;
+ while(i<lines.length){
+  const line=lines[i];
+  if(line.startsWith('|')&&lines[i+1]&&/^\|?\s*:?-{3,}/.test(lines[i+1])){
+   list=null;const rows=[];
+   while(i<lines.length&&lines[i].startsWith('|'))rows.push(lines[i++]);
+   const [head,,...body]=rows;
+   out.push(`<div class="tbl"><table><thead><tr>${cells(head).map(c=>`<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>${body.map(r=>`<tr>${cells(r).map(c=>`<td>${inl(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+   continue;
+  }
+  const bul=line.match(/^[-*]\s+(.*)$/),num=line.match(/^\d+\.\s+(.*)$/);
+  if(bul||num){
+   const kind=bul?'ul':'ol';
+   if(!list||lt!==kind){list=[];lt=kind;out.push({kind,items:list})}
+   list.push(inl((bul||num)[1]));i++;continue;
+  }
+  list=null;lt=null;
   const m=line.match(/^!\[(.*?)\]\((img:[\w-]+|https?:\/\/[^\s)]+)\)$/);
   if(m){
    const s=m[2].startsWith('img:')?esc(imgs?.[m[2].slice(4)]||''):m[2];
    if(s)out.push(`<figure><img src="${s}" alt="${m[1]}">${m[1]?`<figcaption>${m[1]}</figcaption>`:''}</figure>`);
-   continue;
   }
-  if(line.startsWith('## '))out.push(`<h2>${inl(line.slice(3))}</h2>`);
   else if(line.startsWith('### '))out.push(`<h3>${inl(line.slice(4))}</h3>`);
+  else if(line.startsWith('## '))out.push(`<h2>${inl(line.slice(3))}</h2>`);
   else if(line)out.push(`<p>${inl(line)}</p>`);
+  i++;
  }
- return out.map(x=>Array.isArray(x)?`<ul>${x.map(i=>`<li>${i}</li>`).join('')}</ul>`:x).join('');
+ return out.map(x=>typeof x==='string'?x:`<${x.kind}>${x.items.map(t=>`<li>${t}</li>`).join('')}</${x.kind}>`).join('');
 }
 
 /* ---------- Public pages ---------- */
@@ -684,9 +708,21 @@ function adminPosts(){
    <label>Or paste an image URL<input id="p-cover" type="url" value="${esc((p.cover||'').startsWith('data:')?'':p.cover)}"></label>
    <div id="p-prev" hidden><img alt="Cover preview"><button class="btn btn-danger sm" type="button" id="p-rm">Remove cover</button></div>
    <label>Short excerpt<textarea id="p-excerpt" rows="2" maxlength="220">${esc(p.excerpt)}</textarea></label>
+   <div class="tb" id="tb" role="toolbar" aria-label="Formatting">
+    <button type="button" data-f="b"><b>B</b></button>
+    <button type="button" data-f="i"><i>I</i></button>
+    <button type="button" data-f="u"><u>U</u></button>
+    <button type="button" data-f="h2">Heading</button>
+    <button type="button" data-f="ul">• Bullets</button>
+    <button type="button" data-f="ol">1. Numbers</button>
+    <button type="button" data-f="link">Link</button>
+    <button type="button" data-f="img">Image link</button>
+    <button type="button" data-f="photo">Upload photo</button>
+    <button type="button" data-f="table">Table</button>
+   </div>
    <label>Body<textarea id="p-body" rows="16">${esc(p.body)}</textarea></label>
    <label>Add photos inside the article<input id="p-pics" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-   <p class="note">Use ## for headings, - for bullet points, **bold**, and [link text](https://example.com) for links. Photos go where your cursor is; type a caption between the [ ].</p>
+   <p class="note">Select text and press a button to format it. Bold, italic and underline work on selected text. Image link and Table insert at your cursor. Upload photo adds a picture where your cursor is.</p>
    <label class="check"><input type="checkbox" id="p-pub"${p.published?' checked':''}> Published</label>
    <label class="check"><input type="checkbox" id="p-feat"${p.featured?' checked':''}> Feature on the home page (only one article at a time)</label>
    <div class="cta"><button class="btn btn-dark" type="submit">Save post</button><button class="btn btn-ghost" type="button" id="p-cancel">Cancel</button></div>
@@ -702,6 +738,23 @@ function adminPosts(){
   ta.onfocus=()=>touched=true;
   $('p-pics').onchange=e=>pick(e.target,d=>{const k=uid();images[k]=d;const at=touched?ta.selectionStart:ta.value.length;ta.setRangeText(`\n![](img:${k})\n`,at,at,'end');touched=true});
   prev();
+  const insertBlock=t=>{const s=ta.selectionStart;const pre=s>0&&ta.value[s-1]!=='\n'?'\n':'';ta.setRangeText(pre+t+'\n',s,ta.selectionEnd,'end');ta.focus()};
+  const wrapSel=(b,a,ph)=>{const s=ta.selectionStart,e=ta.selectionEnd,sel=ta.value.slice(s,e)||ph;ta.setRangeText(b+sel+a,s,e,'select');ta.focus()};
+  const prefixLines=fn=>{const s=ta.selectionStart,e=ta.selectionEnd;const from=s>0?ta.value.lastIndexOf('\n',s-1)+1:0;let to=ta.value.indexOf('\n',e);if(to<0)to=ta.value.length;ta.setRangeText(ta.value.slice(from,to).split('\n').map(fn).join('\n'),from,to,'select');ta.focus()};
+  $('tb').addEventListener('mousedown',e=>e.preventDefault());
+  $('tb').onclick=e=>{
+   const f=e.target.closest('[data-f]')?.dataset.f;
+   if(f==='b')wrapSel('**','**','bold text');
+   else if(f==='i')wrapSel('*','*','italic text');
+   else if(f==='u')wrapSel('__','__','underlined text');
+   else if(f==='h2')prefixLines(l=>'## '+l.replace(/^#+\s*/,''));
+   else if(f==='ul')prefixLines(l=>'- '+l.replace(/^(\d+\.|[-*])\s*/,''));
+   else if(f==='ol'){let n=0;prefixLines(l=>`${++n}. `+l.replace(/^(\d+\.|[-*])\s*/,''))}
+   else if(f==='link'){const u=prompt('Link address (https://...)','https://');if(!u||!u.trim())return;const s=ta.selectionStart,e2=ta.selectionEnd,sel=ta.value.slice(s,e2)||'link text';ta.setRangeText(`[${sel}](${u.trim()})`,s,e2,'select');ta.focus()}
+   else if(f==='img'){const u=prompt('Image address (https://...)','https://');if(!u||!u.trim())return;const alt=prompt('Caption (optional)','')||'';insertBlock(`![${alt}](${u.trim()})`)}
+   else if(f==='photo')$('p-pics').click();
+   else if(f==='table')insertBlock('| Header 1 | Header 2 | Header 3 |\n| --- | --- | --- |\n| Cell | Cell | Cell |');
+  };
   $('pf').onsubmit=e=>{
    e.preventDefault();
    const featured=$('p-feat').checked;
