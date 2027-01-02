@@ -267,6 +267,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 /* show whole photos inside the same 16:9 box (no cropping) */
 .cover{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important}
 .prose figure img,.hero-img{object-fit:contain;background:var(--surface);height:420px!important;aspect-ratio:auto!important;width:100%;max-width:100%}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .prose figure img.fill{object-fit:cover!important}
 .prose figure img.sz-s{height:240px!important}
 .prose figure img.sz-l{height:560px!important}
@@ -593,6 +594,7 @@ function renderHome(){
  const feat=posts.find(p=>p.featured)||posts[0];
  const rest=posts.filter(p=>p!==feat).slice(0,6);
  $('app').innerHTML=`
+ <h1 class="sr-only">Dipesh K Shrestha: phones, Google Maps and online growth tips in Nepal</h1>
  <section class="section" style="padding-top:28px">${feat?featuredCard(feat):'<p class="note">No articles yet.</p>'}</section>
  <section class="section">
    <div class="sec-head"><h2>${esc(T('homeLatestTitle'))}</h2><a href="#blog">${esc(T('homeLatestLink'))}</a></div>
@@ -625,15 +627,13 @@ function renderBlog(){
 
 function renderPost(id){
  const p=allPosts().find(x=>(x.slug===id||x.id===id)&&x.published);
- if(p)document.title=`${p.title} · ${T('authorName')}`;
- if(p)setMeta('description',p.excerpt||'');
  if(!p){$('app').innerHTML=`<section class="page-head"><h1>Article not found</h1><p><a class="back" href="#blog">← ${esc(T('blogTitle'))}</a></p></section>`;return}
  $('app').innerHTML=`<article class="article">
   <a class="back" href="#blog">← ${esc(T('blogTitle'))}</a>
   <span class="tag">${esc(p.category)}</span>
   <h1>${esc(p.title)}</h1>
   <p class="meta">${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</p>
-  ${p.cover?`<img class="hero-img" src="${esc(p.cover)}" alt="">`:''}
+  ${p.cover?`<img class="hero-img" src="${esc(p.cover)}" alt="${esc(p.title)}">`:''}
   <div class="prose">${md(p.body,p.images)}</div>
  </article>
  <section class="section more-posts"><div class="sec-head"><h2>Read more</h2><a href="#blog">All posts →</a></div><div class="grid">${publishedPosts().filter(x=>x!==p).slice(0,3).map(card).join('')}</div></section>`;
@@ -988,6 +988,49 @@ $('mailfab').innerHTML=MAIL;
 $('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>$('toTop').classList.toggle('show',scrollY>400),{passive:true});
 
+const SITE_URL='https://www.dipeshkumarshrestha.com.np';
+const absUrl=u=>!u||u.startsWith('data:')?'':/^https?:\/\//.test(u)?u:SITE_URL+(u.startsWith('/')?u:'/'+u);
+function seoPage(page,arg){
+ const s=S.settings,name=T('authorName');
+ const aboutDesc=T('aboutBody').split(/\n\s*\n/)[0].replace(/[#*]/g,'').trim().slice(0,160);
+ const HOME_DESC='Blog by Dipesh K Shrestha from Hetauda, Nepal: phone buying guides, Google Maps and online growth tips, and free calculators for NPR currency, VAT, income tax and loan EMI.';
+ let title=`${name} · ${T('blogTitle')}`,desc=aboutDesc,path='/',type='website',img=absUrl(s.photo||''),robots='index,follow',ld=null;
+ if(page==='home'){title=`Dipesh K Shrestha | Phones, Google Maps & Growth in Nepal`;desc=HOME_DESC}
+ else if(page==='blog'){title=`${T('blogTitle')} · ${name}`;desc=T('blogLede').slice(0,160);path='/blog'}
+ else if(page==='about'){title=`${T('aboutTitle')} · ${name}`;path='/about'}
+ else if(page==='contact'){title=`${T('contactTitle')} · ${name}`;desc=fill(T('contactLede'),{email:s.email||''}).slice(0,160);path='/contact'}
+ else if(page==='tool'&&TOOLS[arg]){title=`${toolName(arg)} · ${name}`;desc=toolDesc(arg).slice(0,160);path='/tools/'+arg}
+ else if(page==='post'){
+   const p=allPosts().find(x=>(x.slug===arg||x.id===arg)&&x.published);
+   if(p){
+     path='/blog/'+p.slug;title=`${p.title} · ${name}`;desc=(p.excerpt||'').trim().slice(0,160)||aboutDesc;type='article';
+     const firstImg=((p.body||'').match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/)||[])[1];
+     img=absUrl((p.cover&&!p.cover.startsWith('data:')?p.cover:'')||firstImg||s.photo||'');
+     ld={'@context':'https://schema.org','@type':'BlogPosting','headline':p.title,'description':desc,'datePublished':p.date,'dateModified':p.date,
+       'author':{'@type':'Person','name':name},'publisher':{'@type':'Person','name':name},
+       'mainEntityOfPage':SITE_URL+path,'url':SITE_URL+path,'articleSection':p.category,'inLanguage':'en','image':img||undefined};
+   }else{title=`Article not found · ${name}`;robots='noindex,follow';path=''}
+ }
+ else if(page==='admin'){title=`Admin · ${name}`;robots='noindex,nofollow';path=''}
+ else if(page==='tool'){title=`Tool not found · ${name}`;robots='noindex,follow';path=''}
+ document.title=title;
+ setMeta('description',desc);
+ setMeta('robots',robots);
+ const canon=$('canon');
+ if(canon){if(path)canon.setAttribute('href',SITE_URL+path);else canon.removeAttribute('href')}
+ const rm=(k,a)=>document.querySelector(`meta[${a}="${k}"]`)?.remove();
+ const og={'og:title':title,'og:description':desc,'og:type':type,'og:site_name':name,'og:locale':'en_US'};
+ for(const k in og)setMeta(k,og[k],'property');
+ if(path)setMeta('og:url',SITE_URL+path,'property');else rm('og:url','property');
+ if(img)setMeta('og:image',img,'property');else rm('og:image','property');
+ setMeta('twitter:card',img?'summary_large_image':'summary');
+ setMeta('twitter:title',title);
+ setMeta('twitter:description',desc);
+ if(img)setMeta('twitter:image',img);else rm('twitter:image','name');
+ let j=document.getElementById('ld-page');
+ if(ld){if(!j){j=document.createElement('script');j.type='application/ld+json';j.id='ld-page';document.head.appendChild(j)}j.textContent=JSON.stringify(ld)}
+ else if(j)j.remove();
+}
 function route(){
  const h=routeKey();
  let page=PAGES[h]?h:'home',arg=null;
@@ -998,6 +1041,7 @@ function route(){
  if(page==='post')renderPost(arg);
  else if(page==='tool')renderTool(arg);
  else PAGES[page]();
+ seoPage(page,arg);
 }
 addEventListener('popstate',route);
 if(CLOUD){
