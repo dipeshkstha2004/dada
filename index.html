@@ -494,7 +494,7 @@ const CONTENT_FIELDS=[
  ['contactSent','Message sent confirmation','text','Thank you. Your message was sent.'],
  ['contactSaved','Message saved locally note ({email} shows your email)','text','Saved in this browser only. To reach me directly, email {email}.'],
  ['footerFollowTitle','Footer social links heading','text','Follow'],
- ['footerBlurb','Footer text','area','Writing about Google Maps, local search and online growth for businesses in Nepal.'],
+ ['footerBlurb','Footer text','area','Dipesh K Shrestha writes practical guides on Google Maps, reviews and local search for small businesses in Nepal. Based in Hetauda, he also builds free tools that Nepali readers use every day.'],
  ['footerNavTitle','Footer navigation heading','text','Navigation'],
  ['footerContactTitle','Footer contact heading','text','Contact'],
  ['copyright','Copyright line ({year} shows the current year)','text','© {year} Dipesh Kumar Shrestha. All rights reserved.'],
@@ -612,7 +612,8 @@ function renderPost(id){
   <p class="meta">${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</p>
   ${p.cover?`<img class="hero-img" src="${esc(p.cover)}" alt="">`:''}
   <div class="prose">${md(p.body,p.images)}</div>
- </article>`;
+ </article>
+ <section class="section more-posts"><div class="sec-head"><h2>Read more</h2><a href="#blog">All posts →</a></div><div class="grid">${publishedPosts().filter(x=>x!==p).slice(0,3).map(card).join('')}</div></section>`;
 }
 
 function renderAbout(){
