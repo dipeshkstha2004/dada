@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -612,7 +612,6 @@ function renderPost(id){
   <p class="meta">${esc(T('bylinePrefix'))} ${esc(T('authorName'))} · ${esc(p.date)}</p>
   ${p.cover?`<img class="hero-img" src="${esc(p.cover)}" alt="">`:''}
   <div class="prose">${md(p.body,p.images)}</div>
-  <div class="cta"><a class="btn btn-dark" href="#contact">${esc(T('aboutCta'))}</a></div>
  </article>`;
 }
 
