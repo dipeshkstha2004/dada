@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dipesh K Shrestha | Google Maps and Local SEO Writer, Hetauda Nepal</title>
-<meta name="description" content="Google Maps, reviews and local SEO guides for businesses in Nepal, plus free calculators for NPR currency, VAT, income tax, loan EMI and rupees in words.">
+<title>Dipesh K Shrestha | Blog on Phones, Google Maps and Online Growth in Nepal</title>
+<meta name="description" content="Blog by Dipesh K Shrestha from Hetauda, Nepal: phone buying guides, Google Maps and online growth tips, and free calculators for NPR currency, VAT, income tax and loan EMI.">
 <link rel="canonical" id="canon" href="">
 <meta name="author" content="Dipesh K Shrestha">
 <meta name="claude:search" content="A responsive blog and admin panel for Dipesh K Shrestha, who writes about Google Maps, reviews and local search in Hetauda, Nepal. Visitors read featured and latest articles and use free calculators for NPR currency, VAT, income tax, loan EMI and rupees in words. The owner signs in to publish posts, edit all site text and read messages.">
@@ -580,7 +580,7 @@ function renderHome(){
  const feat=posts.find(p=>p.featured)||posts[0];
  const rest=posts.filter(p=>p!==feat).slice(0,6);
  $('app').innerHTML=`
- <section class="page-head" style="padding-bottom:0"><h1>Google Maps and local SEO guides for Nepal</h1><p class="lede">Practical articles on Google Maps, reviews and local search, plus free calculators for everyday money matters in Nepal.</p></section>
+ <section class="page-head" style="padding-bottom:0"><h1>Articles on phones, Google Maps and online growth in Nepal</h1><p class="lede">Phone buying guides, practical tips on Google Maps and reviews, and free calculators made for everyday money matters in Nepal.</p></section>
  <section class="section" style="padding-top:28px">${feat?featuredCard(feat):'<p class="note">No articles yet.</p>'}</section>
  <section class="section">
    <div class="sec-head"><h2>${esc(T('homeLatestTitle'))}</h2><a href="#blog">${esc(T('homeLatestLink'))}</a></div>
@@ -949,8 +949,8 @@ function applySeo(){
  const s=S.settings,name=T('authorName'),k=currentKey();
  const about=T('aboutBody').split(/\n\s*\n/)[0].replace(/[#*]/g,'').trim();
  const page={about:T('aboutTitle'),blog:T('blogTitle'),tools:T('toolsTitle'),contact:T('contactTitle')}[k];
- const HOME_DESC='Google Maps, reviews and local SEO guides for businesses in Nepal, plus free calculators for NPR currency, VAT, income tax, loan EMI and rupees in words.';
- document.title=k==='home'?`${name} | Google Maps and Local SEO Writer, Nepal`:page?`${page} · ${name}`:`${name} · ${T('blogTitle')}`;
+ const HOME_DESC='Blog by Dipesh K Shrestha from Hetauda, Nepal: phone buying guides, Google Maps and online growth tips, and free calculators for NPR currency, VAT, income tax and loan EMI.';
+ document.title=k==='home'?`${name} | Blog on Phones, Google Maps and Online Growth in Nepal`:page?`${page} · ${name}`:`${name} · ${T('blogTitle')}`;
  setMeta('description',k==='home'?HOME_DESC:about);
  setMeta('og:title',document.title,'property');
  setMeta('og:description',about,'property');
