@@ -291,10 +291,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 
 <script>
 const KEY='dks-site-v1', ADMIN_PASSWORD='change-me-now';
-/* ---------- Online sync (fill these two in) ---------- */
-const SUPABASE_URL='';  // https://xxxx.supabase.co
-const SUPABASE_KEY='';  // publishable key only, never the secret key
-const CLOUD=!!(SUPABASE_URL&&SUPABASE_KEY);
+/* ---------- Online sync ---------- */
+const SUPABASE_URL='https://YOUR_PROJECT_REF.supabase.co'; // replace with your Project URL
+const SUPABASE_KEY='sb_publishable_cUJJzV4-5oUIjnCPzEyLoQ_R7nRzpLr';
+const CLOUD=!!(SUPABASE_URL&&SUPABASE_KEY&&!SUPABASE_URL.includes('YOUR_PROJECT_REF'));
 let session=null;
 async function api(path,opt={}){
  const isAuth=path.startsWith('/auth');
@@ -308,31 +308,42 @@ async function grant(type,body){
  session={...d,exp:Date.now()+(d.expires_in-60)*1000};
 }
 async function pull(id){
- const r=await api('/rest/v1/site?select=data&id=eq.'+id);
- if(!r.length)return false;
- S={...r[0].data,messages:S.messages};
+ const r=await api('/rest/v1/site?select=data&id=eq.'+encodeURIComponent(id));
+ if(!r||!r.length)return false;
+ S={...S,...r[0].data,messages:S.messages};
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  return true;
 }
 async function push(){
- const row=(id,d)=>({id,data:{...d,messages:[]}});
+ const clean={...S,messages:[]};
+ const pub={...clean,posts:clean.posts.filter(p=>p.published)};
  try{
-  await api('/rest/v1/site',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify([row('private',S),row('public',{...S,posts:S.posts.filter(p=>p.published)})])});
+  await api('/rest/v1/site?on_conflict=id',{
+   method:'POST',
+   headers:{Prefer:'resolution=merge-duplicates'},
+   body:JSON.stringify([{id:'public',data:pub}])
+  });
   toast('Published to all devices');
  }catch(e){toast('Not published online. Sign in again and save.')}
 }
 async function signIn(email,password){
  await grant('password',{email,password});
- if(!await pull('private'))await push();
+ if(!await pull('public'))await push();
  S.messages=(await api('/rest/v1/messages?select=*&order=created_at.desc')).map(m=>({...m,id:String(m.id),date:m.created_at}));
 }
 async function put(data){
- if(!CLOUD)return data;
+ if(!CLOUD||!session)return data;
  const name=uid()+'.jpg';
- await api('/storage/v1/object/photos/'+name,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:await(await fetch(data)).blob()});
+ const blob=await(await fetch(data)).blob();
+ const r=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/photos/'+name,{
+  method:'POST',
+  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg'},
+  body:blob
+ });
+ if(!r.ok)throw new Error(r.status);
  return SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/public/photos/'+name;
 }
-const PHOTO_PATH='photo.svg'; // replace with your photo file, for example 'photo.jpg', saved next to index.html
+const PHOTO_PATH='photo.svg';
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -443,7 +454,6 @@ const TOOLS={
   }}
 };
 
-/* Editable site text: [key, label, type, default] */
 const CONTENT_FIELDS=[
  ['logoFirst','Logo, first word (blue)','text','Dipesh'],
  ['logoRest','Logo, rest of the name','text','K Shrestha'],
@@ -645,7 +655,7 @@ const TABS={posts:'Posts',messages:'Messages',content:'Site content',settings:'S
 function renderAdmin(){
  if(!authed){
   $('app').innerHTML=`<section class="login"><h1>Admin sign in</h1><p class="note">${CLOUD?'Changes you save show on every device.':'Posts, messages, site text and settings are kept in this browser.'}</p>
-   <form class="form" id="login" style="margin-top:18px">${CLOUD?'<label>Email<input id="a-email" type="email" autocomplete="username" required></label>':''}<label>Password<input id="a-pass" type="password" autocomplete="current-password" required></label>
+   <form class="form" id="login" style="margin-top:18px">${CLOUD?'<label>Email<input id="a-email" type="email" value="dipeshkstha2004@gmail.com" autocomplete="username" required></label>':''}<label>Password<input id="a-pass" type="password" autocomplete="current-password" required></label>
    <div><button class="btn btn-dark" type="submit">Sign in</button></div><p class="note err" id="a-err" role="alert"></p></form></section>`;
   $('login').onsubmit=async e=>{e.preventDefault();try{
    if(CLOUD)await signIn($('a-email').value.trim(),$('a-pass').value);
@@ -726,7 +736,7 @@ function adminMessages(){
   ?`<div class="list">${S.messages.map(m=>`<div class="item col"><div><strong>${esc(m.name)}</strong><small>${esc(m.email)} · ${esc(new Date(m.date).toLocaleString('en-IN'))}</small></div><p class="msg">${esc(m.message)}</p><div class="item-actions"><button class="btn btn-ghost sm" type="button" data-copy="${esc(m.email)}">Copy email address</button><button class="btn btn-danger sm" type="button" data-mdel="${esc(m.id)}">Delete</button></div></div>`).join('')}</div>`
   :'<p class="note">No messages yet. Messages from the contact form in this browser appear here. Set a form endpoint in Settings to receive them in your inbox.</p>';
  body.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Email address copied')}catch(e){toast(b.dataset.copy)}});
- body.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(session)api('/rest/v1/messages?id=eq.'+b.dataset.mdel,{method:'DELETE'}).catch(()=>toast('Could not delete online'));S.messages=S.messages.filter(m=>m.id!==b.dataset.mdel);save();renderAdmin()});
+ body.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(session)api('/rest/v1/messages?id=eq.'+encodeURIComponent(b.dataset.mdel),{method:'DELETE'}).catch(()=>toast('Could not delete online'));S.messages=S.messages.filter(m=>m.id!==b.dataset.mdel);save();renderAdmin()});
 }
 
 function adminContent(){
@@ -798,7 +808,6 @@ function applyChrome(){
  $('brand').innerHTML=brand;
  $('fbrand').innerHTML=brand;
  $('nav').innerHTML=items.map(i=>{
-  const k=i.href.replace(/^#/,'').split(/[-]/)[0];
   const isPill=i.href==='#contact';
   const active=(i.href.slice(1)===cur)?' active':'';
   return `<a href="${esc(i.href)}" class="${isPill?'pill':''}${active}">${esc(i.label)}</a>`;
@@ -867,44 +876,10 @@ function route(){
 addEventListener('hashchange',route);
 if(CLOUD){
  pull('public').then(ok=>{if(ok&&!authed)route()}).catch(()=>{});
- document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('private').then(route).catch(()=>{})});
+ document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('public').then(route).catch(()=>{})});
 }
 setIcon();
 route();
-</script>
-
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<script>
-(()=>{
-const q=s=>document.querySelector(s),nav=q('#nav'),menu=q('#menu');
-const set=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o)};
-menu.onclick=()=>set(!nav.classList.contains('open'));
-nav.addEventListener('click',()=>set(false));
-addEventListener('hashchange',()=>set(false));
-addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
-
-const bar=document.body.appendChild(document.createElement('div'));bar.id='progress';
-const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;bar.style.transform=`scaleX(${m>0?scrollY/m:0})`};
-addEventListener('scroll',prog,{passive:true});addEventListener('resize',prog);
-
-const SEL='.feature,.card,.sec-head,.page-head,.article>:not(.prose),.prose>*,.tool-box,.form,.login,.item,.cta,.toolbar,.admin-head,.tabs,.fgrid>div,.fbottom';
-const seen=new WeakSet();
-const io=new IntersectionObserver(list=>list.filter(e=>e.isIntersecting).forEach((e,i)=>{
- const el=e.target;io.unobserve(el);el.style.opacity='';
- el.animate([{opacity:0,transform:'translateY(28px) scale(.97)'},{opacity:1,transform:'none'}],{duration:650,delay:Math.min(i,6)*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
-}));
-const scan=()=>{document.querySelectorAll(SEL).forEach(el=>{if(!seen.has(el)){seen.add(el);el.style.opacity=0;io.observe(el)}});prog()};
-new MutationObserver(scan).observe(q('#app'),{childList:true,subtree:true});
-scan();
-
-document.addEventListener('pointerdown',e=>{
- const b=e.target.closest('.btn,.chip,.tab,.icon-btn,.fab');if(!b)return;
- const r=b.getBoundingClientRect(),s=document.createElement('span');
- s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';
- b.appendChild(s);setTimeout(()=>s.remove(),600);
-});
-})();
 </script>
 </body>
 </html>
