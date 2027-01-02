@@ -291,6 +291,47 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 
 <script>
 const KEY='dks-site-v1', ADMIN_PASSWORD='change-me-now';
+/* ---------- Online sync (fill these two in) ---------- */
+const SUPABASE_URL='';  // https://xxxx.supabase.co
+const SUPABASE_KEY='';  // publishable key only, never the secret key
+const CLOUD=!!(SUPABASE_URL&&SUPABASE_KEY);
+let session=null;
+async function api(path,opt={}){
+ const isAuth=path.startsWith('/auth');
+ if(!isAuth&&session&&Date.now()>session.exp)await grant('refresh_token',{refresh_token:session.refresh_token});
+ const r=await fetch(SUPABASE_URL.replace(/\/$/,'')+path,{...opt,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(!isAuth&&session?{Authorization:'Bearer '+session.access_token}:{}),...opt.headers}});
+ if(!r.ok)throw new Error(r.status);
+ const t=await r.text();return t?JSON.parse(t):null;
+}
+async function grant(type,body){
+ const d=await api('/auth/v1/token?grant_type='+type,{method:'POST',body:JSON.stringify(body)});
+ session={...d,exp:Date.now()+(d.expires_in-60)*1000};
+}
+async function pull(id){
+ const r=await api('/rest/v1/site?select=data&id=eq.'+id);
+ if(!r.length)return false;
+ S={...r[0].data,messages:S.messages};
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ return true;
+}
+async function push(){
+ const row=(id,d)=>({id,data:{...d,messages:[]}});
+ try{
+  await api('/rest/v1/site',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify([row('private',S),row('public',{...S,posts:S.posts.filter(p=>p.published)})])});
+  toast('Published to all devices');
+ }catch(e){toast('Not published online. Sign in again and save.')}
+}
+async function signIn(email,password){
+ await grant('password',{email,password});
+ if(!await pull('private'))await push();
+ S.messages=(await api('/rest/v1/messages?select=*&order=created_at.desc')).map(m=>({...m,id:String(m.id),date:m.created_at}));
+}
+async function put(data){
+ if(!CLOUD)return data;
+ const name=uid()+'.jpg';
+ await api('/storage/v1/object/photos/'+name,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:await(await fetch(data)).blob()});
+ return SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/public/photos/'+name;
+}
 const PHOTO_PATH='photo.svg'; // replace with your photo file, for example 'photo.jpg', saved next to index.html
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
@@ -322,7 +363,7 @@ function seed(){return{
    body:['## Tools on this site','','These calculators are free. Bookmark the ones you use most.','','- [NPR currency converter](#tool-currency) for rupee conversions','- [VAT calculator](#tool-vat) for 13 percent VAT, added or removed','- [Income tax estimator](#tool-tax) for a quick view of your tax','- [Loan EMI calculator](#tool-emi) for monthly instalments','- [Rupees in words](#tool-words) for cheques and invoices','- [Word counter](#tool-wordcount) for posts and captions','','Check official rates and rules with the relevant authority before you file or pay.'].join('\n')}
  ],messages:[]}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.posts)&&d.settings){d.messages=d.messages||[];d.content=d.content||{};return d}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('This browser would not save. Copy a backup from Admin.');return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!session){toast('This browser would not save. Copy a backup from Admin.');return false}}if(session)push();return true}
 let S=load();
 
 const TOOLS={
@@ -559,8 +600,9 @@ function renderContact(){
   const msg={id:uid(),name:$('c-name').value.trim(),email:$('c-email').value.trim(),message:$('c-msg').value.trim(),date:new Date().toISOString()};
   S.messages.unshift(msg);save();
   let sent=false;
+  if(CLOUD)try{await api('/rest/v1/messages',{method:'POST',body:JSON.stringify({name:msg.name,email:msg.email,message:msg.message})});sent=true}catch(err){}
   if(S.settings.formEndpoint){
-   try{const r=await fetch(S.settings.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:msg.name,email:msg.email,message:msg.message})});sent=r.ok}catch(err){sent=false}
+   try{const r=await fetch(S.settings.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:msg.name,email:msg.email,message:msg.message})});sent=r.ok||sent}catch(err){}
   }
   $('c-status').textContent=sent?T('contactSent'):fill(T('contactSaved'),{email:S.settings.email});
   if(sent)e.target.reset();
@@ -602,16 +644,20 @@ let authed=false,adminTab='posts',editId=null,delArm=null;
 const TABS={posts:'Posts',messages:'Messages',content:'Site content',settings:'Settings',backup:'Backup'};
 function renderAdmin(){
  if(!authed){
-  $('app').innerHTML=`<section class="login"><h1>Admin sign in</h1><p class="note">Posts, messages, site text and settings are kept in this browser.</p>
-   <form class="form" id="login" style="margin-top:18px"><label>Password<input id="a-pass" type="password" autocomplete="current-password" required></label>
+  $('app').innerHTML=`<section class="login"><h1>Admin sign in</h1><p class="note">${CLOUD?'Changes you save show on every device.':'Posts, messages, site text and settings are kept in this browser.'}</p>
+   <form class="form" id="login" style="margin-top:18px">${CLOUD?'<label>Email<input id="a-email" type="email" autocomplete="username" required></label>':''}<label>Password<input id="a-pass" type="password" autocomplete="current-password" required></label>
    <div><button class="btn btn-dark" type="submit">Sign in</button></div><p class="note err" id="a-err" role="alert"></p></form></section>`;
-  $('login').onsubmit=e=>{e.preventDefault();if($('a-pass').value===ADMIN_PASSWORD){authed=true;renderAdmin()}else{$('a-err').textContent='Wrong password. Try again.'}};
+  $('login').onsubmit=async e=>{e.preventDefault();try{
+   if(CLOUD)await signIn($('a-email').value.trim(),$('a-pass').value);
+   else if($('a-pass').value!==ADMIN_PASSWORD)throw 0;
+   authed=true;renderAdmin();
+  }catch(err){session=null;$('a-err').textContent='Sign in failed. Check your details and try again.'}};
   return;
  }
  $('app').innerHTML=`<section><div class="admin-head"><h1>Admin</h1><button class="btn btn-ghost sm" id="logout" type="button">Sign out</button></div>
   <nav class="tabs" aria-label="Admin sections">${Object.entries(TABS).map(([k,v])=>`<button class="tab${adminTab===k?' on':''}" type="button" data-tab="${k}">${v}${k==='messages'?` (${S.messages.length})`:''}</button>`).join('')}</nav>
   <div id="abody"></div></section>`;
- $('logout').onclick=()=>{authed=false;editId=null;renderAdmin()};
+ $('logout').onclick=()=>{authed=false;session=null;editId=null;renderAdmin()};
  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;editId=null;delArm=null;renderAdmin()});
  ({posts:adminPosts,messages:adminMessages,content:adminContent,settings:adminSettings,backup:adminBackup})[adminTab]();
 }
@@ -642,7 +688,7 @@ function adminPosts(){
   let up=(p.cover||'').startsWith('data:')?p.cover:'',touched=false;
   const images={...p.images},ta=$('p-body'),link=$('p-cover');
   const prev=()=>{const s=up||link.value.trim();$('p-prev').hidden=!s;if(s)$('p-prev').querySelector('img').src=s};
-  const pick=async(input,use)=>{for(const file of input.files){try{use(await shrink(file))}catch(e){toast('Could not read that photo. Use JPG, PNG or WebP.')}}input.value=''};
+  const pick=async(input,use)=>{const btn=$('pf').querySelector('[type=submit]');btn.disabled=true;for(const file of input.files){try{toast('Adding photo…');use(await put(await shrink(file)))}catch(e){toast('Could not add that photo. Use JPG, PNG or WebP and check your connection.')}}input.value='';btn.disabled=false};
   $('p-file').onchange=e=>pick(e.target,d=>{up=d;link.value='';prev()});
   link.oninput=()=>{up='';prev()};
   $('p-rm').onclick=()=>{up='';link.value='';prev()};
@@ -680,7 +726,7 @@ function adminMessages(){
   ?`<div class="list">${S.messages.map(m=>`<div class="item col"><div><strong>${esc(m.name)}</strong><small>${esc(m.email)} · ${esc(new Date(m.date).toLocaleString('en-IN'))}</small></div><p class="msg">${esc(m.message)}</p><div class="item-actions"><button class="btn btn-ghost sm" type="button" data-copy="${esc(m.email)}">Copy email address</button><button class="btn btn-danger sm" type="button" data-mdel="${esc(m.id)}">Delete</button></div></div>`).join('')}</div>`
   :'<p class="note">No messages yet. Messages from the contact form in this browser appear here. Set a form endpoint in Settings to receive them in your inbox.</p>';
  body.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Email address copied')}catch(e){toast(b.dataset.copy)}});
- body.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{S.messages=S.messages.filter(m=>m.id!==b.dataset.mdel);save();renderAdmin()});
+ body.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(session)api('/rest/v1/messages?id=eq.'+b.dataset.mdel,{method:'DELETE'}).catch(()=>toast('Could not delete online'));S.messages=S.messages.filter(m=>m.id!==b.dataset.mdel);save();renderAdmin()});
 }
 
 function adminContent(){
@@ -819,6 +865,10 @@ function route(){
  else PAGES[page]();
 }
 addEventListener('hashchange',route);
+if(CLOUD){
+ pull('public').then(ok=>{if(ok&&!authed)route()}).catch(()=>{});
+ document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('private').then(route).catch(()=>{})});
+}
 setIcon();
 route();
 </script>
