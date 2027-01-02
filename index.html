@@ -252,8 +252,10 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 }
 @media (max-width:420px){.fgrid{grid-template-columns:1fr}}
 /* social icons */
-.soc{display:inline-flex;align-items:center;gap:10px;line-height:1.2}
-.soc span{line-height:1.2}
+.soc-btn{width:44px;height:44px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);display:inline-grid;place-items:center;text-decoration:none;transition:transform .2s,border-color .2s,color .2s}
+.soc-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+#fsocial{display:flex;flex-wrap:wrap;gap:10px}
+#fsocial li{display:block}
 .soc svg,.btn svg{width:20px;height:20px;flex:0 0 20px;display:block}
 .fgrid li{display:block}
 .btn svg{margin:0}
@@ -632,7 +634,7 @@ function renderAbout(){
  <div class="cta" style="margin-bottom:60px">
   <a class="btn btn-dark" href="#contact">${esc(T('aboutCta'))}</a>
   <a class="btn btn-ghost" href="#blog">${esc(T('blogTitle'))}</a>
-  ${socialLinks().map(x=>`<a class="btn btn-ghost" href="${esc(x.url)}" target="_blank" rel="me noopener">${SOCIAL_ICON[x.label]||''}${esc(x.label)}</a>`).join('')}
+  ${socialLinks().map(x=>`<a class="soc-btn" href="${esc(x.url)}" target="_blank" rel="me noopener" aria-label="${esc(x.label)}" title="${esc(x.label)}">${SOCIAL_ICON[x.label]||''}</a>`).join('')}
  </div>`;
 }
 
@@ -922,7 +924,7 @@ function applyChrome(){
  $('fadmin').textContent=T('adminLabel');
  $('fsTitle').textContent=T('footerFollowTitle');
  const links=socialLinks();
- $('fsocial').innerHTML=links.map(x=>`<li><a class="soc" href="${esc(x.url)}" target="_blank" rel="me noopener">${SOCIAL_ICON[x.label]||''}<span>${esc(x.label)}</span></a></li>`).join('')||'<li class="note">No links yet</li>';
+ $('fsocial').innerHTML=links.map(x=>`<li><a class="soc-btn" href="${esc(x.url)}" target="_blank" rel="me noopener" aria-label="${esc(x.label)}" title="${esc(x.label)}">${SOCIAL_ICON[x.label]||''}</a></li>`).join('')||'<li class="note">No links yet</li>';
  applySeo();
 }
 const SOCIAL_ICON={
