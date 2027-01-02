@@ -1,82 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dipesh K Shrestha blog</title>
-<meta name="description" content="Dipesh K Shrestha is a Google Maps specialist and local SEO writer based in Hetauda, Nepal.">
-<link rel="canonical" id="canon" href="">
-<meta name="author" content="Dipesh K Shrestha">
-<meta name="claude:search" content="A responsive blog and admin panel for Dipesh K Shrestha, who writes about Google Maps, reviews and local search in Hetauda, Nepal. Visitors read featured and latest articles and use free calculators for NPR currency, VAT, income tax, loan EMI and rupees in words. The owner signs in to publish posts, edit all site text and read messages.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#ffffff;--surface:#f6f7f9;--text:#0f172a;--muted:#5b6475;--border:#e4e7ec;--accent:#2563eb;--accent-ink:#ffffff;--ink:#0f172a;--ink-ink:#ffffff;--chip:#eef1f5;--dot:#ef4444;--ok:#15803d;--bad:#b91c1c;--shadow:0 1px 2px rgba(15,23,42,.05),0 12px 30px -14px rgba(15,23,42,.2);--r:16px;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0f17;--surface:#121826;--text:#e6ebf3;--muted:#94a3b8;--border:#1f2937;--accent:#60a5fa;--accent-ink:#0b0f17;--ink:#f1f5f9;--ink-ink:#0b0f17;--chip:#1a2233;--dot:#f87171;--ok:#4ade80;--bad:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b0f17;--surface:#121826;--text:#e6ebf3;--muted:#94a3b8;--border:#1f2937;--accent:#60a5fa;--accent-ink:#0b0f17;--ink:#f1f5f9;--ink-ink:#0b0f17;--chip:#1a2233;--dot:#f87171;--ok:#4ade80;--bad:#f87171;--shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
-*{box-sizing:border-box}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-html,body{margin:0}
-body{background:var(--bg);color:var(--text);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;min-height:100%;overflow-x:hidden}
-a{color:inherit}
-:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;min-height:68px;flex-wrap:wrap;padding:8px 0}
-.logo{font-weight:800;font-size:1.15rem;text-decoration:none;letter-spacing:-.02em;white-space:nowrap}
-.logo .a{color:var(--accent)}
-.dot{color:var(--dot)}
-.nav{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;max-width:100%}
-.nav::-webkit-scrollbar{display:none}
-.nav a{text-decoration:none;padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:600;font-size:.95rem;white-space:nowrap}
-.nav a:hover{color:var(--text)}
-.nav a.active{color:var(--text);background:var(--chip)}
-.nav a.pill{background:var(--accent);color:var(--accent-ink)}
-.bar-actions{display:flex;gap:8px;align-items:center}
-.icon-btn{width:40px;height:40px;border-radius:999px;border:1px solid var(--border);background:var(--bg);color:var(--text);display:grid;place-items:center;cursor:pointer;padding:0}
-@media (max-width:860px){
- .bar{flex-wrap:wrap}
- .nav{order:3;width:100%;padding-bottom:6px}
- .logo{font-size:1.05rem}
-}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font:inherit;font-weight:700;font-size:.98rem;text-decoration:none;border:1px solid transparent;cursor:pointer;line-height:1.2}
-.btn-dark{background:var(--ink);color:var(--ink-ink)}
-.btn-ghost{background:var(--bg);color:var(--text);border-color:var(--border)}
-.btn-accent{background:var(--accent);color:var(--accent-ink)}
-.btn-danger{background:transparent;color:var(--bad);border-color:var(--bad)}
-.btn.sm{padding:7px 14px;font-size:.88rem}
-.cta{display:flex;gap:12px;justify-content:flex-start;flex-wrap:wrap;margin-top:20px;align-items:center}
-.section{padding:40px 0}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px;gap:12px;flex-wrap:wrap}
-.sec-head h2{margin:0;font-size:1.6rem;letter-spacing:-.02em}
-.sec-head a{color:var(--accent);font-weight:700;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
-.card{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:transform .2s}
-.card:hover{transform:translateY(-3px)}
-.cover{height:170px;display:flex;align-items:flex-end;padding:14px;background-size:cover;background-position:center;background-color:var(--surface)}
-.cover span{background:#ffffff;color:#0f172a;font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:999px}
-.card-body{padding:18px 20px 22px}
-.card-body h3{margin:0 0 8px;font-size:1.12rem;line-height:1.3;letter-spacing:-.01em;text-wrap:balance}
-.card-body p{margin:0 0 12px;color:var(--muted);font-size:.95rem}
-.card-body small{color:var(--muted);font-size:.82rem}
-.feature{display:grid;grid-template-columns:1.1fr 1fr;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:inherit}
-.feature .cover{min-height:320px;height:100%}
-.feature-body{padding:clamp(20px,3vw,38px);display:flex;flex-direction:column;gap:12px;justify-content:center}
-.feature-body h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
-.feature-body p{margin:0;color:var(--muted);font-size:1.02rem}
-.feature-body small{color:var(--muted)}
-.feature-body .tag{align-self:flex-start}
-@media (max-width:760px){.feature{grid-template-columns:1fr}.feature .cover{min-height:210px;height:210px}}
-.tool-card{padding:22px 22px 24px;box-shadow:var(--shadow)}
-.tool-card h3{margin:0 0 8px;font-size:1.1rem}
-.tool-card p{color:var(--muted);margin:0 0 14px;font-size:.95rem}
-.link{color:var(--accent);font-weight:700;font-size:.95rem}
-.toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:24px}
-input,select,textarea{font:inherit;font-weight:500;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:100%}
-.search input{width:min(360px,100%);border-radius:999px;padding:12px 18px}
-textarea{resize:vertical}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:0;background:var(--chip);color:var(--text);padding:8px 14px;border-radius:999px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--ink-ink)}
 .page-head{padding:56px 0 28px}
 .page-head h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.03em;margin:0 0 10px;font-weight:800;line-height:1.1}
@@ -291,74 +212,55 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
 
 <script>
 const KEY='dks-site-v1', ADMIN_PASSWORD='change-me-now';
-/* ---------- Online sync ---------- */
-const SUPABASE_URL='https://YOUR_PROJECT_REF.supabase.co'; // <-- paste your Project URL from Supabase Settings -> Data API
-const SUPABASE_KEY='sb_publishable_cUJJzV4-5oUIjnCPzEyLoQ_R7nRzpLr';
+/* ---------- Online sync (fill these two in) ---------- */
+const SUPABASE_URL='https://YOUR_PROJECT_REF.supabase.co';  // replace YOUR_PROJECT_REF with your Supabase project ref
+const SUPABASE_KEY='sb_publishable_cUJJzV4-5oUIjnCPzEyLoQ_R7nRzpLr';  // publishable key only, never the secret key
 const CLOUD=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL)&&!!SUPABASE_KEY;
 let session=null;
 async function api(path,opt={}){
  const isAuth=path.startsWith('/auth');
  if(!isAuth&&session&&Date.now()>session.exp)await grant('refresh_token',{refresh_token:session.refresh_token});
- const r=await fetch(SUPABASE_URL.replace(/\/$/,'')+path,{...opt,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(!isAuth&&session?{Authorization:'Bearer '+session.access_token}:{}),...(opt.headers||{})}});
- const t=await r.text();
- if(!r.ok)throw new Error(`${r.status}: ${t||r.statusText}`);
- return t?JSON.parse(t):null;
+ const r=await fetch(SUPABASE_URL.replace(/\/$/,'')+path,{...opt,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(!isAuth&&session?{Authorization:'Bearer '+session.access_token}:{}),...opt.headers}});
+ if(!r.ok)throw new Error(r.status);
+ const t=await r.text();return t?JSON.parse(t):null;
 }
 async function grant(type,body){
  const d=await api('/auth/v1/token?grant_type='+type,{method:'POST',body:JSON.stringify(body)});
  session={...d,exp:Date.now()+(d.expires_in-60)*1000};
 }
-async function pull(id='public'){
- const rows=await api('/rest/v1/site?select=data&id=eq.'+encodeURIComponent(id));
- if(!rows||!rows.length||!rows[0].data)return false;
- const incoming=rows[0].data;
- S={
-  ...seed(),
-  ...incoming,
-  settings:{...seed().settings,...(incoming.settings||{})},
-  content:{...(incoming.content||{})},
-  posts:Array.isArray(incoming.posts)?incoming.posts:S.posts,
-  messages:session?S.messages:[]
- };
+async function pull(id){
+ const r=await api('/rest/v1/site?select=data&id=eq.'+id);
+ if(!r.length)return false;
+ S={...r[0].data,messages:S.messages};
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  return true;
 }
 async function push(){
  if(!session)return;
- const pubData={settings:S.settings,content:S.content,posts:S.posts.filter(p=>p.published)};
+ const pub={...S,messages:[],posts:S.posts.filter(p=>p.published)};
  try{
-  await api('/rest/v1/site?on_conflict=id',{
-   method:'POST',
-   headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
-   body:JSON.stringify([{id:'public',data:pubData}])
-  });
+  await api('/rest/v1/site?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{id:'public',data:pub}])});
   toast('Published to all devices');
- }catch(e){
-  console.error('Supabase push failed:',e);
-  toast('Sync failed: '+e.message);
- }
+ }catch(e){console.error('Supabase push error:',e);toast('Sync failed: '+e.message)}
 }
 async function signIn(email,password){
  await grant('password',{email,password});
- await pull('public');
- const msgs=await api('/rest/v1/messages?select=*&order=created_at.desc');
- S.messages=(msgs||[]).map(m=>({...m,id:String(m.id),date:m.created_at}));
+ if(!await pull('public'))await push();
+ S.messages=(await api('/rest/v1/messages?select=*&order=created_at.desc')).map(m=>({...m,id:String(m.id),date:m.created_at}));
 }
-async function put(dataUrl){
- if(!CLOUD||!session)return dataUrl;
- const ext=dataUrl.startsWith('data:image/png')?'png':dataUrl.startsWith('data:image/webp')?'webp':'jpg';
- const mime=ext==='png'?'image/png':ext==='webp'?'image/webp':'image/jpeg';
- const fileName=`${uid()}.${ext}`;
- const blob=await(await fetch(dataUrl)).blob();
- const r=await fetch(`${SUPABASE_URL.replace(/\/$/,'')}/storage/v1/object/photos/${fileName}`,{
+async function put(data){
+ if(!CLOUD||!session)return data;
+ const name=uid()+'.jpg';
+ const blob=await(await fetch(data)).blob();
+ const r=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/photos/'+name,{
   method:'POST',
-  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':mime,'x-upsert':'true'},
+  headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},
   body:blob
  });
  if(!r.ok)throw new Error('Upload '+r.status);
- return `${SUPABASE_URL.replace(/\/$/,'')}/storage/v1/object/public/photos/${fileName}`;
+ return SUPABASE_URL.replace(/\/$/,'')+'/storage/v1/object/public/photos/'+name;
 }
-const PHOTO_PATH='photo.svg';
+const PHOTO_PATH='photo.svg'; // replace with your photo file, for example 'photo.jpg', saved next to index.html
 const $=id=>document.getElementById(id);
 const root=document.documentElement;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -469,6 +371,7 @@ const TOOLS={
   }}
 };
 
+/* Editable site text: [key, label, type, default] */
 const CONTENT_FIELDS=[
  ['logoFirst','Logo, first word (blue)','text','Dipesh'],
  ['logoRest','Logo, rest of the name','text','K Shrestha'],
@@ -623,12 +526,12 @@ function renderContact(){
  $('cform').onsubmit=async e=>{
   e.preventDefault();
   const msg={id:uid(),name:$('c-name').value.trim(),email:$('c-email').value.trim(),message:$('c-msg').value.trim(),date:new Date().toISOString()};
+  S.messages.unshift(msg);save();
   let sent=false;
-  if(CLOUD)try{await api('/rest/v1/messages',{method:'POST',body:JSON.stringify({name:msg.name,email:msg.email,message:msg.message})});sent=true}catch(err){console.error('Message send failed:',err)}
+  if(CLOUD)try{await api('/rest/v1/messages',{method:'POST',body:JSON.stringify({name:msg.name,email:msg.email,message:msg.message})});sent=true}catch(err){}
   if(S.settings.formEndpoint){
    try{const r=await fetch(S.settings.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:msg.name,email:msg.email,message:msg.message})});sent=r.ok||sent}catch(err){}
   }
-  if(!sent){S.messages.unshift(msg);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(err){}}
   $('c-status').textContent=sent?T('contactSent'):fill(T('contactSaved'),{email:S.settings.email});
   if(sent)e.target.reset();
  };
@@ -672,11 +575,11 @@ function renderAdmin(){
   $('app').innerHTML=`<section class="login"><h1>Admin sign in</h1><p class="note">${CLOUD?'Changes you save show on every device.':'Posts, messages, site text and settings are kept in this browser.'}</p>
    <form class="form" id="login" style="margin-top:18px">${CLOUD?'<label>Email<input id="a-email" type="email" value="dipeshkstha2004@gmail.com" autocomplete="username" required></label>':''}<label>Password<input id="a-pass" type="password" autocomplete="current-password" required></label>
    <div><button class="btn btn-dark" type="submit">Sign in</button></div><p class="note err" id="a-err" role="alert"></p></form></section>`;
-  $('login').onsubmit=async e=>{e.preventDefault();$('a-err').textContent='';try{
+  $('login').onsubmit=async e=>{e.preventDefault();try{
    if(CLOUD)await signIn($('a-email').value.trim(),$('a-pass').value);
-   else if($('a-pass').value!==ADMIN_PASSWORD)throw new Error('Wrong password');
+   else if($('a-pass').value!==ADMIN_PASSWORD)throw 0;
    authed=true;renderAdmin();
-  }catch(err){session=null;$('a-err').textContent='Sign in failed: '+(err.message||'Check your details and try again.')}};
+  }catch(err){session=null;$('a-err').textContent='Sign in failed. Check your details and try again.'}};
   return;
  }
  $('app').innerHTML=`<section><div class="admin-head"><h1>Admin</h1><button class="btn btn-ghost sm" id="logout" type="button">Sign out</button></div>
@@ -749,9 +652,9 @@ function adminMessages(){
  const body=$('abody');
  body.innerHTML=S.messages.length
   ?`<div class="list">${S.messages.map(m=>`<div class="item col"><div><strong>${esc(m.name)}</strong><small>${esc(m.email)} · ${esc(new Date(m.date).toLocaleString('en-IN'))}</small></div><p class="msg">${esc(m.message)}</p><div class="item-actions"><button class="btn btn-ghost sm" type="button" data-copy="${esc(m.email)}">Copy email address</button><button class="btn btn-danger sm" type="button" data-mdel="${esc(m.id)}">Delete</button></div></div>`).join('')}</div>`
-  :'<p class="note">No messages yet. Messages from the contact form appear here.</p>';
+  :'<p class="note">No messages yet. Messages from the contact form in this browser appear here. Set a form endpoint in Settings to receive them in your inbox.</p>';
  body.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast('Email address copied')}catch(e){toast(b.dataset.copy)}});
- body.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(session)api('/rest/v1/messages?id=eq.'+encodeURIComponent(b.dataset.mdel),{method:'DELETE'}).catch(()=>toast('Could not delete online'));S.messages=S.messages.filter(m=>m.id!==b.dataset.mdel);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderAdmin()});
+ body.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(session)api('/rest/v1/messages?id=eq.'+b.dataset.mdel,{method:'DELETE'}).catch(()=>toast('Could not delete online'));S.messages=S.messages.filter(m=>m.id!==b.dataset.mdel);save();renderAdmin()});
 }
 
 function adminContent(){
@@ -823,6 +726,7 @@ function applyChrome(){
  $('brand').innerHTML=brand;
  $('fbrand').innerHTML=brand;
  $('nav').innerHTML=items.map(i=>{
+  const k=i.href.replace(/^#/,'').split(/[-]/)[0];
   const isPill=i.href==='#contact';
   const active=(i.href.slice(1)===cur)?' active':'';
   return `<a href="${esc(i.href)}" class="${isPill?'pill':''}${active}">${esc(i.label)}</a>`;
@@ -891,11 +795,13 @@ function route(){
 addEventListener('hashchange',route);
 if(CLOUD){
  pull('public').then(ok=>{if(ok&&!authed)route()}).catch(()=>{});
- document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('public').then(route).catch(()=>{})});
+ document.addEventListener('visibilitychange',()=>{if(session&&!document.hidden&&adminTab==='posts'&&!editId)pull('private').then(route).catch(()=>{})});
 }
 setIcon();
 route();
 </script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>
 (()=>{
 const q=s=>document.querySelector(s),nav=q('#nav'),menu=q('#menu');
