@@ -306,7 +306,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 
     </div>
     <div class="fbottom">
       <span id="fcopy"></span>
-      <a href="#admin" id="fadmin"></a>
+      
     </div>
   </div>
 </footer>
@@ -799,9 +799,9 @@ function adminPosts(){
  const repoOnly=REPO_POSTS.filter(r=>!S.posts.some(x=>x.id===r.id||(x.slug&&x.slug===r.slug)));
  const list=[...S.posts,...repoOnly].sort((a,b)=>b.date.localeCompare(a.date));
  body.innerHTML=`<div class="admin-row"><h2 style="margin:0">${list.length} post${list.length===1?'':'s'}</h2><button class="btn btn-dark sm" id="p-new" type="button">New post</button></div>
- <div class="list">${list.map(p=>`<div class="item"><div><strong>${esc(p.title)}</strong><small>${esc(p.category)} · ${esc(p.date)} · <span class="badge${p.published?' ok':''}">${p.published?'Published':'Draft'}</span>${p.featured?' · <span class="badge ok">Featured</span>':''}</small></div><div class="item-actions">${S.posts.includes(p)?`<button class="btn btn-ghost sm" type="button" data-edit="${esc(p.id)}">Edit</button><button class="btn btn-danger sm" type="button" data-del="${esc(p.id)}">${delArm===p.id?'Click again to delete':'Delete'}</button>`:'<span class="badge">From GitHub (edit in repo)</span>'}</div></div>`).join('')||'<p class="note">No posts yet. Click New post to write your first article.</p>'}</div>`;
+ <div class="list">${list.map(p=>`<div class="item"><div><strong>${esc(p.title)}</strong><small>${esc(p.category)} · ${esc(p.date)} · <span class="badge${p.published?' ok':''}">${p.published?'Published':'Draft'}</span>${p.featured?' · <span class="badge ok">Featured</span>':''}</small></div><div class="item-actions"><button class="btn btn-ghost sm" type="button" data-edit="${esc(p.id)}">Edit</button>${S.posts.includes(p)?`<button class="btn btn-danger sm" type="button" data-del="${esc(p.id)}">${delArm===p.id?'Click again to delete':'Delete'}</button>`:'<span class="badge">From GitHub</span>'}</div></div>`).join('')||'<p class="note">No posts yet. Click New post to write your first article.</p>'}</div>`;
  $('p-new').onclick=()=>{editId=uid();adminPosts()};
- body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editId=b.dataset.edit;delArm=null;adminPosts()});
+ body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const rp=REPO_POSTS.find(x=>x.id===b.dataset.edit);if(rp&&!S.posts.some(x=>x.id===rp.id))S.posts.unshift({...rp});editId=b.dataset.edit;delArm=null;adminPosts()});
  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.del;
   if(delArm!==id){delArm=id;adminPosts();return}
@@ -926,7 +926,6 @@ function applyChrome(){
  $('f-email').innerHTML=`<a href="mailto:${esc(S.settings.email)}">${esc(S.settings.email)}</a>`;
  $('f-loc').textContent=S.settings.location;
  $('fcopy').textContent=fill(T('copyright'),{year:new Date().getFullYear()});
- $('fadmin').textContent=T('adminLabel');
  $('fsTitle').textContent=T('footerFollowTitle');
  const links=socialLinks();
  $('fsocial').innerHTML=links.map(x=>`<li><a class="soc" href="${esc(x.url)}" target="_blank" rel="me noopener">${SOCIAL_ICON[x.label]||''}<span>${esc(x.label)}</span></a></li>`).join('')||'<li class="note">No links yet</li>';
